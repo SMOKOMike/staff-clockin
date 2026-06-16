@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Clock In" />
+<title>Staff Clock In</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --bg-tertiary: #efefef;
+    --text: #111111;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --border: rgba(0,0,0,0.12);
+    --border-mid: rgba(0,0,0,0.2);
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #085041;
+    --red-light: #FAECE7;
+    --red-mid: #F5C4B3;
+    --red-dark: #993C1D;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --bg-secondary: #2c2c2e;
+      --bg-tertiary: #3a3a3c;
+      --text: #f2f2f7;
+      --text-secondary: #aeaeb2;
+      --text-tertiary: #636366;
+      --border: rgba(255,255,255,0.1);
+      --border-mid: rgba(255,255,255,0.18);
+      --green-light: #0a3d2b;
+      --green-dark: #9FE1CB;
+      --red-light: #3a1a10;
+      --red-mid: #7a3a28;
+      --red-dark: #f0997b;
+    }
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-tertiary);
+    font-family: var(--font);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg-tertiary);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: env(safe-area-inset-top, 12px) 20px 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .header-left h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .header-left .date {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .live-time {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tab bar */
+  .tab-bar {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    padding: 0 16px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .tab i { font-size: 16px; }
+
+  /* Scroll content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  /* Staff cards */
+  .staff-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .staff-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .staff-card:active { transform: scale(0.98); background: var(--bg-secondary); }
+
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .av-0 { background: #EEEDFE; color: #3C3489; }
+  .av-1 { background: #E1F5EE; color: #085041; }
+  .av-2 { background: #FAECE7; color: #712B13; }
+  .av-3 { background: #E6F1FB; color: #0C447C; }
+  .av-4 { background: #FAEEDA; color: #633806; }
+  .av-5 { background: #FBEAF0; color: #72243E; }
+  @media (prefers-color-scheme: dark) {
+    .av-0 { background: #26215C; color: #CECBF6; }
+    .av-1 { background: #04342C; color: #9FE1CB; }
+    .av-2 { background: #4A1B0C; color: #F0997B; }
+    .av-3 { background: #042C53; color: #B5D4F4; }
+    .av-4 { background: #412402; color: #FAC775; }
+    .av-5 { background: #4B1528; color: #ED93B1; }
+  }
+
+  .staff-info { flex: 1; min-width: 0; }
+  .staff-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .staff-status {
+    font-size: 12px; margin-top: 3px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-in { background: var(--green); }
+  .dot-out { background: var(--text-tertiary); }
+  .status-in { color: var(--green); }
+  .status-out { color: var(--text-tertiary); }
+
+  .clock-btn {
+    font-size: 13px; font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+  .clock-btn:active { opacity: 0.75; }
+  .btn-in { background: var(--green); color: #ffffff; }
+  .btn-out { background: var(--red-light); color: var(--red-dark); border: 0.5px solid var(--red-mid); }
+
+  /* Log */
+  .log-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-left { display: flex; align-items: center; gap: 10px; }
+  .log-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .log-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .log-time { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .log-hours { font-size: 14px; font-weight: 500; color: var(--text); }
+  .log-live { font-size: 12px; color: var(--green); font-weight: 500; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-tertiary);
+    font-size: 14px;
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+  }
+  .empty-icon { font-size: 32px; display: block; margin-bottom: 8px; }
+
+  /* Settings */
+  .settings-section {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .settings-section h3 {
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .settings-section h3 i { font-size: 16px; color: var(--green); }
+  .settings-section p {
+    font-size: 13px; color: var(--text-secondary);
+    margin-bottom: 10px; line-height: 1.5;
+  }
+  input[type="url"], textarea {
+    width: 100%;
+    font-size: 13px;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="url"]:focus, textarea:focus {
+    border-color: var(--green);
+  }
+  textarea { resize: vertical; min-height: 130px; line-height: 1.6; }
+  .save-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    font-size: 14px; font-weight: 600;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .save-btn:active { opacity: 0.8; }
+
+  .connection-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; margin-top: 8px;
+    color: var(--text-tertiary);
+  }
+  .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); }
+  .conn-dot.connected { background: var(--green); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #111;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--green); }
+  .toast.error { background: #993C1D; }
+
+  @media (prefers-color-scheme: dark) {
+    .toast { background: #f2f2f7; color: #111; }
+    .toast.success { background: var(--green); color: #fff; }
+    .toast.error { background: #993C1D; color: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Clock In / Out</h1>
+      <div class="date" id="header-date"></div>
+    </div>
+    <div class="live-time" id="live-time"></div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" id="tab-staff" onclick="showTab('staff')">
+      <i class="ti ti-users"></i> Staff
+    </div>
+    <div class="tab" id="tab-log" onclick="showTab('log')">
+      <i class="ti ti-clock"></i> Today
+    </div>
+    <div class="tab" id="tab-settings" onclick="showTab('settings')">
+      <i class="ti ti-settings"></i> Settings
+    </div>
+  </div>
+
+  <div class="content" id="view-staff">
+    <div class="section-label">Tap your name to clock in or out</div>
+    <div class="staff-list" id="staff-list"></div>
+  </div>
+
+  <div class="content" id="view-log" style="display:none;">
+    <div class="section-label">Clock events today</div>
+    <div id="log-content"></div>
+  </div>
+
+  <div class="content" id="view-settings" style="display:none;">
+    <div class="settings-section">
+      <h3><i class="ti ti-brand-google-drive"></i> Google Sheets</h3>
+      <p>Paste your Apps Script Web App URL here. Every clock-in and out will be sent automatically.</p>
+      <input type="url" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="connection-status">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">No URL saved</span>
+      </div>
+      <button class="save-btn" onclick="saveUrl()">Save URL</button>
+    </div>
+
+    <div class="settings-section">
+      <h3><i class="ti ti-list"></i> Staff names</h3>
+      <p>One name per line. Changes take effect immediately.</p>
+      <textarea id="staff-names-input" placeholder="Alice&#10;Bob&#10;Carol&#10;Dave&#10;Eve"></textarea>
+      <button class="save-btn" onclick="saveStaff()">Save names</button>
+    </div>
+
+    <div class="settings-section">
+      <h3><i class="ti ti-trash"></i> Reset today's data</h3>
+      <p>Clears all clock-in/out records stored on this device for today. Does not affect Google Sheets.</p>
+      <button class="save-btn" style="background: var(--red-dark);" onclick="resetToday()">Clear today's records</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = 6;
+
+let state = {
+  staff: loadJSON('staff', ['Alice', 'Bob', 'Carol', 'Dave', 'Eve']),
+  sessions: loadJSON('clockin_sessions', {}),
+  sheetsUrl: localStorage.getItem('clockin_sheetsUrl') || '',
+};
+
+function loadJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+  catch(e) { return fallback; }
+}
+
+function saveState() {
+  localStorage.setItem('clockin_sessions', JSON.stringify(state.sessions));
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function initials(name) {
+  return name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDuration(ms) {
+  if (!ms || ms < 0) return '0m';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function isClockedIn(name) {
+  const entries = ((state.sessions[todayKey()] || {})[name] || []);
+  const last = entries[entries.length - 1];
+  return last && !last.out;
+}
+
+function getLastIn(name) {
+  const entries = ((state.sessions[todayKey()] || {})[name] || []);
+  const last = entries[entries.length - 1];
+  return (last && !last.out) ? last.in : null;
+}
+
+// Render staff tab
+function renderStaff() {
+  const list = document.getElementById('staff-list');
+  list.innerHTML = state.staff.map((name, i) => {
+    const cin = isClockedIn(name);
+    const lastIn = getLastIn(name);
+    const colorIdx = i % COLORS;
+    return `
+      <div class="staff-card" onclick="toggle('${esc(name)}')">
+        <div class="avatar av-${colorIdx}">${initials(name)}</div>
+        <div class="staff-info">
+          <div class="staff-name">${esc(name)}</div>
+          <div class="staff-status">
+            <span class="dot ${cin ? 'dot-in' : 'dot-out'}"></span>
+            <span class="${cin ? 'status-in' : 'status-out'}">
+              ${cin ? 'Clocked in at ' + fmtTime(lastIn) : 'Not clocked in'}
+            </span>
+          </div>
+        </div>
+        <button class="clock-btn ${cin ? 'btn-out' : 'btn-in'}"
+          onclick="event.stopPropagation(); toggle('${esc(name)}')">
+          ${cin ? 'Clock out' : 'Clock in'}
+        </button>
+      </div>`;
+  }).join('');
+}
+
+// Render log tab
+function renderLog() {
+  const tk = todayKey();
+  const dayData = state.sessions[tk] || {};
+  const container = document.getElementById('log-content');
+  const allRows = [];
+
+  Object.entries(dayData).forEach(([name, entries]) => {
+    entries.forEach(e => allRows.push({ name, ...e }));
+  });
+
+  allRows.sort((a, b) => a.in - b.in);
+
+  if (allRows.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="ti ti-clock-off empty-icon"></i>
+        No clock-ins recorded yet today.
+      </div>`;
+    return;
+  }
+
+  const colorMap = {};
+  state.staff.forEach((name, i) => { colorMap[name] = i % COLORS; });
+
+  container.innerHTML = `<div class="log-card">` +
+    allRows.map(row => {
+      const dur = row.out ? row.out - row.in : Date.now() - row.in;
+      const colorIdx = colorMap[row.name] !== undefined ? colorMap[row.name] : 0;
+      return `
+        <div class="log-row">
+          <div class="log-left">
+            <div class="log-avatar av-${colorIdx}">${initials(row.name)}</div>
+            <div>
+              <div class="log-name">${esc(row.name)}</div>
+              <div class="log-time">
+                In: ${fmtTime(row.in)}${row.out ? ' &nbsp;·&nbsp; Out: ' + fmtTime(row.out) : ''}
+              </div>
+            </div>
+          </div>
+          <div>
+            ${row.out
+              ? `<div class="log-hours">${fmtDuration(dur)}</div>`
+              : `<div class="log-live">● Live</div>`
+            }
+          </div>
+        </div>`;
+    }).join('') + `</div>`;
+}
+
+// Clock in / out
+function toggle(name) {
+  const tk = todayKey();
+  if (!state.sessions[tk]) state.sessions[tk] = {};
+  if (!state.sessions[tk][name]) state.sessions[tk][name] = [];
+  const entries = state.sessions[tk][name];
+  const last = entries[entries.length - 1];
+  const now = Date.now();
+  let type;
+
+  if (last && !last.out) {
+    last.out = now;
+    type = 'out';
+    showToast(`${name} clocked out at ${fmtTime(now)}`, 'success');
+  } else {
+    entries.push({ in: now });
+    type = 'in';
+    showToast(`${name} clocked in at ${fmtTime(now)}`, 'success');
+  }
+
+  saveState();
+  renderStaff();
+  sendToSheets({ type, name, time: new Date(now).toISOString() });
+}
+
+// Send to Google Sheets
+async function sendToSheets(event) {
+  if (!state.sheetsUrl) return;
+  try {
+    await fetch(state.sheetsUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event),
+    });
+  } catch(e) {
+    console.warn('Sheets sync failed:', e);
+  }
+}
+
+// Settings actions
+function saveUrl() {
+  const val = document.getElementById('sheets-url').value.trim();
+  state.sheetsUrl = val;
+  localStorage.setItem('clockin_sheetsUrl', val);
+  updateConnStatus();
+  showToast('Sheets URL saved', 'success');
+}
+
+function saveStaff() {
+  const raw = document.getElementById('staff-names-input').value;
+  state.staff = raw.split('\n').map(s => s.trim()).filter(Boolean);
+  localStorage.setItem('staff', JSON.stringify(state.staff));
+  renderStaff();
+  showToast('Staff list saved', 'success');
+}
+
+function resetToday() {
+  if (!confirm('Clear all of today\'s clock records on this device?')) return;
+  const tk = todayKey();
+  delete state.sessions[tk];
+  saveState();
+  renderStaff();
+  showToast('Today\'s records cleared');
+}
+
+function updateConnStatus() {
+  const dot = document.getElementById('conn-dot');
+  const text = document.getElementById('conn-text');
+  if (state.sheetsUrl) {
+    dot.className = 'conn-dot connected';
+    text.textContent = 'URL saved — syncing enabled';
+  } else {
+    dot.className = 'conn-dot';
+    text.textContent = 'No URL saved';
+  }
+}
+
+// Tab switching
+function showTab(tab) {
+  ['staff', 'log', 'settings'].forEach(t => {
+    document.getElementById('view-' + t).style.display = t === tab ? '' : 'none';
+    document.getElementById('tab-' + t).className = 'tab' + (t === tab ? ' active' : '');
+  });
+  if (tab === 'log') renderLog();
+  if (tab === 'settings') {
+    document.getElementById('sheets-url').value = state.sheetsUrl;
+    document.getElementById('staff-names-input').value = state.staff.join('\n');
+    updateConnStatus();
+  }
+}
+
+// Toast
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast', 2600);
+}
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-time').textContent =
+    now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// Escape for HTML
+function esc(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Init
+updateClock();
+setInterval(updateClock, 1000);
+renderStaff();
+</script>
+</body>
+</html>
